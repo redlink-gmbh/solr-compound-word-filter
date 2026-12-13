@@ -57,6 +57,8 @@ jobs:
           java-version: ${{ matrix.java }}
           distribution: 'temurin'
           cache: maven
+          mvn-mirrors: |
+            googleapis:https://maven-central.storage-download.googleapis.com/maven2/:central
       - name: Compile & Test
         run: ./mvnw -V -B --no-transfer-progress
           clean verify
