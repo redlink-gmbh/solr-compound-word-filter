@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - "main"
-      - "maintenance/*"
+      - "maintenance/v*"
     tags:
       - "v*"
 
@@ -22,7 +22,7 @@ jobs:
       - name: Set up Java/Maven
         uses: actions/setup-java@v6
         with:
-          java-version: '17'
+          java-version: 'latest'
           distribution: 'temurin'
           cache: maven
       - name: Detect Version
@@ -36,8 +36,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [ 21, 17, 11 ]
-        lucene: [ 9.10.0, 9.1.0 ]
+        java: [ 25, 21 ]
+        lucene:
+          - '10.6.1'
+          - '10.5.0'
+          - '10.4.0' # solr 10.1
+          - '10.3.2' # solr 10.0
+        include:
+          # legacy for solr 9.11
+          - java: 17
+            lucene: '9.12.3'
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -50,13 +58,11 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Compile & Test
-        env:
-          LUCENE_VERSION: ${{ matrix.lucene }}
         run: ./mvnw -V -B --no-transfer-progress
           clean verify
           -Prelease
           -Dgpg.skip
-          -Dlucene.version=${LUCENE_VERSION}
+          -Dlucene.version=${{ matrix.lucene }}
       - name: Upload Test-Results
         if: always()
         uses: actions/upload-artifact@v7
@@ -79,6 +85,7 @@ jobs:
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
           files: 'test-results/**/TEST-*.xml'
+          action_fail: 'true'
           action_fail_on_inconclusive: 'true'
 
   deploy:
@@ -94,7 +101,7 @@ jobs:
       - name: Set up Java/Maven
         uses: actions/setup-java@v6
         with:
-          java-version: '17'
+          java-version: 'latest'
           distribution: 'temurin'
           cache: 'maven'
           server-id: central
