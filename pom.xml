@@ -210,7 +210,7 @@
                     <extensions>true</extensions>
                     <configuration>
                         <deploymentName>${project.name}</deploymentName>
-                        <publishingServerId>central</publishingServerId>
+                        <publishingServerId>central-portal</publishingServerId>
                         <autoPublish>true</autoPublish>
                         <waitUntil>published</waitUntil>
                     </configuration>
